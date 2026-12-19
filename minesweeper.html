@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minesweeper — Play Free Online | NestTools Games</title>
+<meta name="description" content="Play classic Minesweeper free in your browser. Reveal safe squares, use number clues, flag the 10 mines, and clear the board without exploding.">
+<!-- GA4-ANALYTICS -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#0f766e;--accent2:#14b8a6;--dark:#0f2a2e;--muted:#5b6b6e;--bg:#f6f9f8;--card:#fff;--border:#dce8e5;--radius:14px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--dark);line-height:1.55}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.nav{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;color:var(--dark)}
+.logo:hover{text-decoration:none}.logo span{color:var(--accent)}
+nav{display:flex;gap:22px;margin-left:auto}nav a{color:var(--dark);font-weight:600}nav a:hover{color:var(--accent);text-decoration:none}
+main{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.hero{text-align:center;padding:44px 16px 36px}
+.hero h1{font-size:2.6rem;line-height:1.15;margin-bottom:14px}.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:1.15rem;max-width:640px;margin:0 auto 26px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:12px 26px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn:hover{background:#0b5e57;text-decoration:none}.btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn.small{padding:8px 16px;font-size:.92rem}
+.hero .btn{margin:4px}
+h1.page{font-size:2.1rem;margin-bottom:8px}.subtitle{color:var(--muted);margin-bottom:28px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:block;color:var(--dark);transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 8px 24px rgba(15,118,110,.14);transform:translateY(-2px);text-decoration:none}
+.card .icon{width:48px;height:48px;border-radius:12px;background:#e6f4f1;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.card h2,.card h3{font-size:1.15rem;margin-bottom:6px}.card p{color:var(--muted);font-size:.95rem}
+.tool{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:28px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:var(--dark)}
+textarea{min-height:150px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.checks label{display:flex;align-items:center;gap:7px;margin:0;font-weight:500}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.result{background:#e6f4f1;border-radius:10px;padding:18px;margin-top:20px;font-size:1.05rem;word-break:break-word}
+.result:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:20px}
+.stat{background:#e6f4f1;border-radius:10px;padding:16px;text-align:center}.stat b{display:block;font-size:1.6rem;color:var(--accent)}.stat span{color:var(--muted);font-size:.9rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.about{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px}.about h2{font-size:1.25rem;margin-bottom:8px}.about p{color:var(--muted)}
+footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px;text-align:center;color:var(--muted)}
+footer .flinks{margin-bottom:10px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.error{color:#b91c1c}.ok{color:var(--accent);font-weight:700}
+@media(max-width:600px){.hero h1{font-size:2rem}.tool{padding:20px}nav{gap:16px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="https://nesttools.github.io/"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 30c6 6 12 9 18 9s12-3 18-9c-3 8-9 13-18 13S9 38 6 30z" fill="#0f766e"/><path d="M10 26c4 4 9 6 14 6s10-2 14-6c-2 6-7 9-14 9s-12-3-14-9z" fill="#14b8a6"/><path d="M24 6c6 2 9 7 9 13-6-1-10-5-11-11 0-1 1-2 2-2z" fill="#14b8a6"/><path d="M23 8c-5 2-7 6-7 11 5-1 8-4 9-9 0-1-1-2-2-2z" fill="#0f766e"/></svg>Nest<span>Tools</span></a>
+<nav><a href="https://nesttools.github.io/">Home</a><a href="https://nesttools.github.io/tools/">Tools</a><a href="index.html">Games</a></nav>
+</div></header>
+<main>
+<h1 class="page">Minesweeper</h1>
+<p class="subtitle">Clear every safe square. There are 10 mines hiding.</p>
+<div class="tool"><div class="game-wrap"><div class="scorebar"><span>Mines: <b id="msMines">10</b></span><span>Flags: <b id="msFlags">0</b></span><span>Time: <b id="msTime">0s</b></span></div>
+<div id="msBoard" style="display:grid;grid-template-columns:repeat(9,38px);gap:4px"></div>
+<div class="checks" style="justify-content:center"><label><input type="checkbox" id="msFlagMode"> Flag mode (for touch screens)</label></div>
+<p id="msMsg" style="font-weight:600">Click a square to reveal it. Right-click to place a flag.</p>
+<div class="actions" style="justify-content:center"><button class="btn" id="msNew">New Game</button></div></div></div>
+<section class="about"><h2>How to play</h2><p>Click a square to reveal it — the number tells you how many of the eight neighboring squares hide mines. Use those clues to work out where the 10 mines are, and right-click (or turn on Flag mode on touch screens) to flag them. Reveal every safe square to win, but one wrong click on a mine ends the game. Your first click is always safe.</p></section>
+<style>
+.game-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+canvas{max-width:100%;height:auto;border-radius:12px}
+.scorebar{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;font-size:1.05rem}
+.scorebar b{color:var(--accent)}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center}
+.dpad button{height:52px;font-size:1.3rem;border:1px solid var(--border);background:#fff;border-radius:10px;cursor:pointer;color:var(--dark)}
+.dpad button:active{background:#e6f4f1}
+</style>
+<script>
+var W=9,H=9,MINES=10,cells,revealed,flagged,started,over,flagCount,startTime,timerInt,revealedCount;
+var NUMCOLORS=['','#2563eb','#059669','#dc2626','#7c3aed','#d97706','#0891b2','#111827','#6b7280'];
+function neighbors(i){
+ var x=i%W,y=Math.floor(i/W),out=[];
+ for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+  if(!dx&&!dy)continue;
+  var nx=x+dx,ny=y+dy;
+  if(nx>=0&&nx<W&&ny>=0&&ny<H)out.push(ny*W+nx);
+ }
+ return out;
+}
+function placeMines(safe){
+ var banned={};banned[safe]=1;neighbors(safe).forEach(function(n){banned[n]=1;});
+ var placed=0;
+ while(placed<MINES){
+  var i=Math.floor(Math.random()*W*H);
+  if(!banned[i]&&cells[i]!=='M'){cells[i]='M';placed++;}
+ }
+ for(var j=0;j<W*H;j++){
+  if(cells[j]==='M')continue;
+  cells[j]=neighbors(j).filter(function(n){return cells[n]==='M';}).length;
+ }
+}
+function render(showMines){
+ var el=document.getElementById('msBoard');el.innerHTML='';
+ for(var i=0;i<W*H;i++)(function(i){
+  var b=document.createElement('button');
+  b.type='button';
+  var txt='',bg='#14b8a6',color='#fff';
+  if(revealed[i]){
+   bg='#e6f4f1';
+   if(cells[i]==='M'){txt='\u2739';bg='#fda4af';color='#881337';}
+   else if(cells[i]>0){txt=cells[i];color=NUMCOLORS[cells[i]];}
+  }else if(showMines&&cells[i]==='M'){txt='\u2739';bg='#fda4af';color='#881337';}
+  else if(flagged[i]){txt='\u2691';bg='#f59e0b';}
+  b.textContent=txt;
+  b.style.cssText='width:38px;height:38px;font-size:1.05rem;font-weight:800;border-radius:7px;border:1px solid var(--border);cursor:pointer;background:'+bg+';color:'+color;
+  b.setAttribute('aria-label','Square '+(i+1));
+  b.addEventListener('click',function(){clickCell(i);});
+  b.addEventListener('contextmenu',function(e){e.preventDefault();toggleFlag(i);});
+  el.appendChild(b);
+ })(i);
+ document.getElementById('msFlags').textContent=flagCount;
+}
+function reveal(i){
+ if(revealed[i]||flagged[i])return;
+ revealed[i]=true;revealedCount++;
+ if(cells[i]===0)neighbors(i).forEach(reveal);
+}
+function clickCell(i){
+ if(over)return;
+ if(document.getElementById('msFlagMode').checked)return toggleFlag(i);
+ if(flagged[i]||revealed[i])return;
+ if(!started){
+  started=true;placeMines(i);startTime=Date.now();
+  timerInt=setInterval(function(){
+   document.getElementById('msTime').textContent=Math.floor((Date.now()-startTime)/1000)+'s';
+  },500);
+ }
+ if(cells[i]==='M'){
+  over=true;revealed[i]=true;clearInterval(timerInt);render(true);
+  document.getElementById('msMsg').textContent='Boom! You hit a mine. Press New Game to try again.';
+  return;
+ }
+ reveal(i);render(false);
+ if(revealedCount===W*H-MINES){
+  over=true;clearInterval(timerInt);render(true);
+  document.getElementById('msMsg').textContent='You win! Board cleared in '+document.getElementById('msTime').textContent+'.';
+ }
+}
+function toggleFlag(i){
+ if(over||revealed[i])return;
+ flagged[i]=!flagged[i];flagCount+=flagged[i]?1:-1;render(false);
+}
+function newGame(){
+ cells=new Array(W*H).fill(0);revealed=new Array(W*H).fill(false);
+ flagged=new Array(W*H).fill(false);
+ started=false;over=false;flagCount=0;revealedCount=0;
+ clearInterval(timerInt);
+ document.getElementById('msTime').textContent='0s';
+ document.getElementById('msMsg').textContent='Click a square to reveal it. Right-click to place a flag.';
+ render(false);
+}
+document.getElementById('msNew').addEventListener('click',newGame);
+newGame();
+</script>
+</main>
+<footer>
+<div class="flinks"><a href="https://nesttools.github.io/">Home</a><a href="https://nesttools.github.io/tools/">Tools</a><a href="index.html">Games</a></div>
+<p>&copy; 2026 NestTools. Free online tools and games — no sign-up needed.</p>
+</footer>
+</body>
+</html>
